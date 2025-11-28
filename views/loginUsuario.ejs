@@ -1,0 +1,21 @@
+<%- include("Template/encabezado.ejs", {titulo: "Login Usuario"})%>
+ <h2 class="text-center mt-4">Iniciar Sesión como Usuario</h2>
+ <form action="/login-usuario" method="POST">
+     <div class="mb-3">
+        <label for="email" class="form-label">Email</Label>
+        <input class="form-control" type="email" name="email" id="email" required placeholder="Tu correo UT">
+     </div>
+
+     <div class="mb-3">
+        <label for="password" class="form-label">Contraseña</Label>
+        <input class="form-control" type="password" name="password" id="password" required placeholder="Contraseña">
+     </div>
+     
+     <% if (typeof mensaje !== 'undefined' && mensaje) { %>
+        <div class="alert alert-danger"><%= mensaje %></div>
+     <% } %>
+     
+     <button type="submit" class="btn btn-primary">Entrar</button>
+     <a href="/" class="btn btn-link">Volver al inicio</a>
+</form>
+<%- include("Template/pie.ejs")%>

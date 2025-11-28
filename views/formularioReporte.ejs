@@ -1,0 +1,60 @@
+<%- include("Template/encabezado.ejs", {titulo: "Nuevo Reporte"})%>
+
+<h2 class="text-center mb-4">Hola, <%= nombreUsuario %>. Envía tu Reporte:</h2>
+
+<form action="/formulario-reporte" method="POST" enctype="multipart/form-data">
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label for="titulo" class="form-label fw-bold">Título del Reporte</label>
+            <input class="form-control" type="text" name="titulo" id="titulo" required placeholder="Ej: Proyector dañado o Falla de red">
+        </div>
+        <div class="col-md-6 mb-3">
+            <label for="afectados" class="form-label fw-bold">¿A quién(es) afecta el daño?</label>
+            <input class="form-control" type="text" name="afectados" id="afectados" required placeholder="Ej: Alumnos, Docentes, Personal administrativo">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label for="edificio" class="form-label fw-bold">Edificio</label>
+            <input class="form-control" type="text" name="edificio" id="edificio" required placeholder="Ej: Edificio C">
+        </div>
+        <div class="col-md-6 mb-3">
+            <label for="salon_lab" class="form-label fw-bold">Salón/Laboratorio/Escaleras/Pasillo cerca</label>
+            <input class="form-control" type="text" name="salon_lab" id="salon_lab" required placeholder="Ej: Laboratorio C101">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label for="fecha_hora_falla" class="form-label fw-bold">Fecha y Hora en que se hace el reporte</label>
+            <input class="form-control" type="datetime-local" name="fecha_hora_falla" id="fecha_hora_falla" required>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label for="foto" class="form-label fw-bold">Subir Foto (Opcional)</label>
+            <input class="form-control" type="file" name="foto" id="foto" accept="image/*">
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label for="descripcion" class="form-label fw-bold">Descripción detallada</Label>
+        <textarea class="form-control" name="descripcion" id="descripcion" required rows="5" placeholder="Describe el problema y qué sucedió."></textarea>
+    </div>
+    
+    <p class="text-muted small mt-4">
+        Reporte realizado por: **<%= nombreUsuario %>**.<br>
+        La matrícula y el nombre completo serán registrados automáticamente desde tu sesión.
+    </p>
+
+    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+        <div>
+            <button type="submit" class="btn btn-success me-2">Enviar Reporte</button>
+            <a href="/mis-reportes" class="btn btn-info">Ver mis Reportes</a>
+        </div>
+        
+        <a href="/logout" class="btn btn-danger">Cerrar Sesión</a>
+    </div>
+</form>
+
+<%- include("Template/pie.ejs")%>

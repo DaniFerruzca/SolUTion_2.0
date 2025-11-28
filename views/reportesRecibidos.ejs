@@ -1,0 +1,95 @@
+<!-- views/reportesRecibidos.ejs -->
+<%- include("Template/encabezado.ejs", {titulo: "Reportes Recibidos"}) %>
+
+<h2 class="text-center mb-4">Reportes Pendientes - <%= nombreMantenimiento %></h2>
+
+<!-- Botón de Cerrar Sesión ELIMINADO de aquí: <a href="/logout" class="btn btn-danger float-end">Cerrar Sesión</a> -->
+
+<% if (reportes.length > 0) { %>
+    <!-- Hacer la tabla más ancha para incluir los nuevos detalles -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover mt-4">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Título & Descripción</th>
+                    <th>Ubicación</th>
+                    <th>Reportante</th>
+                    <th>Afectados</th>
+                    <th>Falla Ocurrida</th>
+                    <th>Reportado en</th>
+                    <th>Foto</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% reportes.forEach(reporte => { %>
+                <tr>
+                    <!-- ID: Muestra solo los últimos 6 caracteres -->
+                    <td><%= reporte._id.toString().substring(18) %></td>
+                    
+                    <!-- Título & Descripción -->
+                    <td>
+                        <strong><%= reporte.titulo %></strong><br>
+                        <small class="text-muted"><%= reporte.descripcion.substring(0, 70) %>...</small>
+                    </td>
+                    
+                    <!-- Ubicación (Edificio y Salón/Lab) -->
+                    <td>
+                        <strong>Edif.:</strong> <%= reporte.edificio %><br>
+                        <strong>Lugar:</strong> <%= reporte.salon_lab %>
+                    </td>
+                    
+                    <!-- Reportante -->
+                    <td><%= reporte.id_usuario.nombre %></td>
+                    
+                    <!-- Afectados -->
+                    <td><%= reporte.afectados %></td>
+                    
+                    <!-- Falla Ocurrida (Fecha y Hora específica del daño) -->
+                    <td><%= new Date(reporte.fecha_hora_falla).toLocaleString() %></td>
+                    
+                    <!-- Reportado en (Fecha de creación del reporte en el sistema) -->
+                    <td><small><%= new Date(reporte.fecha_creacion).toLocaleDateString() %></small></td>
+
+                    <!-- Foto -->
+                    <td>
+                        <% if (reporte.ruta_foto) { %>
+                            <a href="<%= reporte.ruta_foto %>" target="_blank">
+                                <img src="<%= reporte.ruta_foto %>" alt="Foto Reporte" style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                            </a>
+                        <% } else { %>
+                            N/A
+                        <% } %>
+                    </td>
+                    
+                    <!-- Estado -->
+                    <td>
+                        <!-- Formulario de actualización de estado (POST a /actualizar-estado) -->
+                        <form action="/actualizar-estado" method="POST">
+                            <input type="hidden" name="id_reporte" value="<%= reporte._id %>">
+                            <select name="estado" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option value="Pendiente" <%= reporte.estado === 'Pendiente' ? 'selected' : '' %>>Pendiente</option>
+                                <option value="En Proceso" <%= reporte.estado === 'En Proceso' ? 'selected' : '' %>>En Proceso</option>
+                                <option value="Atendido" <%= reporte.estado === 'Atendido' ? 'selected' : '' %>>Atendido</option>
+                            </select>
+                        </form>
+                    </td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Botón de Cerrar Sesión AÑADIDO aquí abajo -->
+    <div class="mt-4 d-flex justify-content-end">
+        <a href="/logout" class="btn btn-danger btn-lg">Cerrar Sesión</a>
+    </div>
+    
+<% } else { %>
+    <div class="alert alert-success text-center mt-5">
+        🎉 ¡Felicidades! No hay reportes pendientes en este momento.
+    </div>
+<% } %>
+
+<%- include("Template/pie.ejs") %>

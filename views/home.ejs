@@ -1,0 +1,22 @@
+<%- include("./Template/encabezado.ejs", {titulo: "Inicio"}) %>
+
+<div class="text-center my-4">
+    <img src="/img/logo_solution_5.jpg" 
+         alt="Logo SolUTion App" 
+         class="img-fluid mb-4" 
+         style="max-height: 250px;">
+         
+    <h1 class="display-4 mb-3">Bienvenido a SolUTion</h1>
+    
+    <p class="lead">Sistema de reportes de fallas y seguimiento de mantenimiento.</p>
+    <hr class="my-4" style="max-width: 400px; margin: 0 auto 20px auto;">
+    
+    <p class="mb-4">Por favor, selecciona tu rol para ingresar al sistema.</p>
+    
+    <div class="d-grid gap-2 mx-auto" style="max-width: 300px;">
+        <a class="btn btn-primary btn-lg" href="/login-usuario" role="button">Soy Usuario</a>
+        <a class="btn btn-secondary btn-lg" href="/login-mantenimiento" role="button">Soy Personal de Mantenimiento</a>
+    </div>
+</div>
+
+<%- include("Template/pie.ejs") %>

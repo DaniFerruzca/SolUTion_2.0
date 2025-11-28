@@ -1,0 +1,149 @@
+<%- include("Template/encabezado.ejs", {titulo: "Perfil de Usuario"}) %>
+
+<div class="container mt-4">
+    
+    <div class="text-center mb-4">
+        <div style="position: relative; display: inline-block;">
+            <% const fotoUrl = (datos.foto && datos.foto.length > 0) ? '/uploads/' + datos.foto : '/uploads/default.png'; %>
+            
+            <img src="<%= fotoUrl %>" 
+                 alt="Foto de Perfil" 
+                 class="rounded-circle border border-3 border-primary" 
+                 style="width: 150px; height: 150px; object-fit: cover; cursor: pointer;"
+                 data-bs-toggle="modal" data-bs-target="#modalVerFoto">
+        </div>
+        
+        <div class="mt-2">
+            <button class="btn btn-sm btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#modalSubirFoto">
+                📷 Cambiar Foto
+            </button>
+            
+            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalVerFoto">
+                👁️ Ver Foto
+            </button>
+        </div>
+    </div>
+
+    <h2 class="text-center mb-4">Perfil de <%= rol === 'usuario' ? 'Usuario' : 'Mantenimiento' %></h2>
+
+    <div class="card p-4 mx-auto shadow-sm" style="max-width: 400px;">
+        <p><strong>Rol:</strong> <span class="badge bg-<%= rol === 'usuario' ? 'primary' : 'secondary' %>"><%= rol.toUpperCase() %></span></p>
+        <p><strong>ID:</strong> <code class="text-muted"><%= datos.id %></code></p>
+        <p><strong>Nombre:</strong> <%= datos.nombre %></p>
+        <p><strong>Email:</strong> <%= datos.email %></p>
+    </div>
+
+    <div class="mt-4 text-center">
+        <a href="/mis-reportes" class="btn btn-info text-white">Ver mis Reportes</a>
+        <button type="button" class="btn btn-warning text-white" data-bs-toggle="modal" data-bs-target="#passwordModal">
+            Cambiar Contraseña
+        </button>
+        <a href="/logout" class="btn btn-danger">Cerrar Sesión</a>
+    </div>
+
+</div>
+
+<div class="modal fade" id="modalSubirFoto" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cambiar Foto de Perfil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="/cambiar-foto-perfil" method="POST" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="fotoPerfil" class="form-label">Selecciona una nueva imagen</label>
+                        <input class="form-control" type="file" id="fotoPerfil" name="fotoPerfil" accept="image/*" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Subir Foto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalVerFoto" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"> 
+        <div class="modal-content bg-transparent border-0"> 
+            <div class="modal-body text-center position-relative">
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+                <img src="<%= fotoUrl %>" class="img-fluid rounded shadow-lg" style="max-height: 80vh;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="passwordModal" tabindex="-1" aria-labelledby="passwordModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="passwordModalLabel">🔐 Actualizar Contraseña</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="/cambiar-password" method="POST">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label">Contraseña Actual</label>
+                        <input type="password" class="form-control" id="currentPassword" name="currentPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">Nueva Contraseña</label>
+                        <input type="password" class="form-control" id="newPassword" name="newPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Confirmar Nueva Contraseña</label>
+                        <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required>
+                    </div>
+                    
+                    <div id="password-message" class="text-danger"></div>
+                    
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.querySelector('#passwordModal form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const form = e.target;
+        const messageDiv = document.getElementById('password-message');
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+
+        messageDiv.textContent = ''; // Limpiar mensajes anteriores
+
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                alert(result.message); // Muestra éxito
+                window.location.reload(); // Recarga para limpiar el formulario o redirige a /perfil
+            } else {
+                messageDiv.textContent = '❌ ' + result.message; // Muestra error en el modal
+            }
+        } catch (error) {
+            messageDiv.textContent = '⚠️ Error de conexión con el servidor.';
+            console.error('Fetch error:', error);
+        }
+    });
+</script>
+
+<%- include("Template/pie.ejs") %>
